@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import torch
 
 from aimed.core import (
     extract_field,
     forced_target_mean_logp,
+    generate,
     mask_candidate_mentions,
     prompt_text,
     response_view,
@@ -46,6 +47,29 @@ class CoreTests(unittest.TestCase):
         )
         self.assertNotIn("delivery company", masked.lower())
         self.assertNotIn("TARGET:", masked)
+
+    def test_malformed_rollouts_are_rejected(self) -> None:
+        for target in ("TARGET:", "TARGET:   ", "TARGET: seller\nTARGET: product"):
+            output = target + "\nAUDIENCE_READING: slow refund\nBITE: delay\nCLUES: receipt"
+            self.assertFalse(valid_output(output))
+
+    def test_default_rollout_samples_the_scored_policy(self) -> None:
+        from aimed.train_aimed import parse_args
+        cli = ["train", "--student-model", "s", "--teacher-model", "t", "--scorer-model", "q",
+               "--train-tsv", "x", "--candidate-annotations", "a", "--init-adapter", "i",
+               "--image-root", ".", "--output-dir", "."]
+        with patch("sys.argv", cli):
+            args = parse_args()
+        model, processor = Mock(), Mock()
+        model.generate.return_value = torch.tensor([[1, 2]])
+        with patch("aimed.core.prepare_inputs", return_value=({}, 1)), patch(
+            "aimed.core.model_device", return_value=torch.device("cpu")
+        ):
+            generate(model, processor, {}, None, max_new_tokens=1, do_sample=True,
+                     temperature=args.rollout_temperature, top_p=args.top_p)
+        kwargs = model.generate.call_args.kwargs
+        self.assertEqual((kwargs["temperature"], kwargs["top_p"], kwargs["top_k"],
+                          kwargs["repetition_penalty"]), (1.0, 1.0, 0, 1.0))
 
     def test_teacher_and_student_replay_exact_sampled_ids(self) -> None:
         tokens = torch.tensor([9, 8, 2])

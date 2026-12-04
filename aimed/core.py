@@ -15,7 +15,7 @@ from PIL import Image
 
 FIELDS = ("TARGET", "AUDIENCE_READING", "BITE", "CLUES")
 FIELD_RE = {
-    name: re.compile(rf"(?im)^\s*{name}\s*:\s*(.*?)\s*$")
+    name: re.compile(rf"(?im)^[^\S\n]*{name}[^\S\n]*:[^\S\n]*(.*?)[^\S\n]*$")
     for name in FIELDS
 }
 
@@ -51,13 +51,14 @@ def extract_field(output: str, field: str) -> str:
 
 
 def valid_output(output: str) -> bool:
-    positions = []
-    for field in FIELDS:
-        match = FIELD_RE[field].search(output or "")
+    lines = (output or "").strip().splitlines()
+    if len(lines) != len(FIELDS):
+        return False
+    for field, line in zip(FIELDS, lines):
+        match = FIELD_RE[field].fullmatch(line)
         if not match or not match.group(1).strip():
             return False
-        positions.append(match.start())
-    return positions == sorted(positions)
+    return True
 
 
 def prompt_text(row: Dict[str, Any], privileged_target: str = "") -> str:
@@ -420,8 +421,8 @@ def generate(
     *,
     max_new_tokens: int,
     do_sample: bool,
-    temperature: float = 0.8,
-    top_p: float = 0.9,
+    temperature: float = 1.0,
+    top_p: float = 1.0,
 ) -> tuple[str, torch.Tensor]:
     inputs, prompt_len = prepare_inputs(processor, row, image_path)
     inputs = to_device(inputs, model)
@@ -432,7 +433,7 @@ def generate(
         "pad_token_id": getattr(processor.tokenizer, "eos_token_id", None),
     }
     if do_sample:
-        kwargs.update(temperature=temperature, top_p=top_p)
+        kwargs.update(temperature=temperature, top_p=top_p, top_k=0, repetition_penalty=1.0)
     sequence = model.generate(**inputs, **kwargs)[0]
     tokens = sequence[prompt_len:].detach().cpu()
     return processor.decode(tokens, skip_special_tokens=True).strip(), tokens

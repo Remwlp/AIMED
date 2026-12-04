@@ -37,4 +37,4 @@ export AIMED_ADAPTER=/path/to/stage3_role_coverage
 bash scripts/infer_test.sh
 ```
 
-Predictions are written to `outputs/test_predictions.jsonl`. This code-only release includes a generation-cache update and replays the original sampled token IDs for distillation. Forced-target scores average only the candidate tokens following the target-field prefix. Published scores refer to the paper's experiments.
+Predictions are written to `outputs/test_predictions.jsonl`. This code-only release includes a generation-cache update and replays the original sampled token IDs for distillation. Forced-target scores average only the candidate tokens following the target-field prefix. The default recipe samples from the unmodified student distribution used in Eq. 6. Setting a different rollout temperature or top-p changes the behavior policy. Published scores refer to the paper's experiments.
