@@ -6,7 +6,7 @@ export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 
 : "${M2SAG_ROOT:?Set M2SAG_ROOT to the official M2SaG directory.}"
-: "${AIMED_DATA:?Set AIMED_DATA to the annotation and projection directory.}"
+AIMED_DATA="${AIMED_DATA:-$ROOT/data}"
 MODEL="${STUDENT_MODEL:-Qwen/Qwen3-VL-4B-Instruct}"
 TEACHER="${TEACHER_MODEL:-Qwen/Qwen3-VL-8B-Instruct}"
 SCORER="${SCORER_MODEL:-BAAI/bge-base-en-v1.5}"

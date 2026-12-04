@@ -18,15 +18,14 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-Training requires external M2SaG images, split TSVs, and the role annotations and projections supplied with the paper supplement. Point the variables at the extracted directories:
+The [data directory](data/) contains the project-added role annotations and training projections. Obtain the original M2SaG images and split TSVs separately, then run:
 
 ```sh
 export M2SAG_ROOT=/path/to/M2SaG
-export AIMED_DATA=/path/to/supplement/data
 bash scripts/train_aimed_4b.sh
 ```
 
-The training split uses columns `pid`, `text`, and `target_of_sarcasm`. Images are named `<pid>.jpg` under `image/` or `images/`. Under `AIMED_DATA`, the recipe reads `annotations/m2sag_train_role_candidates.jsonl` and `projections/{role_initialization,stability,role_coverage}.jsonl`. The shell script contains the stage-specific hyperparameters.
+The training split uses columns `pid`, `text`, and `target_of_sarcasm`. Images are named `<pid>.jpg` under `image/` or `images/`. Under `data/` (override with `AIMED_DATA`), the recipe reads `annotations/m2sag_train_role_candidates.jsonl` and `projections/{role_initialization,stability,role_coverage}.jsonl`. The shell script contains the stage-specific hyperparameters.
 
 ## Inference
 
@@ -37,4 +36,4 @@ export AIMED_ADAPTER=/path/to/stage3_role_coverage
 bash scripts/infer_test.sh
 ```
 
-Predictions are written to `outputs/test_predictions.jsonl`. This code-only release includes a generation-cache update and replays the original sampled token IDs for distillation. Forced-target scores average only the candidate tokens following the target-field prefix. The default recipe samples from the unmodified student distribution used in Eq. 6. Setting a different rollout temperature or top-p changes the behavior policy. Published scores refer to the paper's experiments.
+Predictions are written to `outputs/test_predictions.jsonl`. This release includes a generation-cache update and replays the original sampled token IDs for distillation. Forced-target scores average only the candidate tokens following the target-field prefix. The default recipe samples from the unmodified student distribution used in Eq. 6. Setting a different rollout temperature or top-p changes the behavior policy. Published scores refer to the paper's experiments.

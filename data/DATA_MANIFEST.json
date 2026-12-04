@@ -1,0 +1,29 @@
+{
+  "dataset": "M2SaG",
+  "redistributed_original_images": false,
+  "redistributed_original_split_files": false,
+  "project_additions": {
+    "annotations/m2sag_train_role_candidates.jsonl": {
+      "records": 494,
+      "purpose": "training-only same-post role candidates"
+    },
+    "annotations/m2sag_test_role_candidates.jsonl": {
+      "records": 495,
+      "purpose": "fixed target-binding diagnostic panel"
+    },
+    "projections/role_initialization.jsonl": {
+      "records": 328,
+      "purpose": "role-aligned initialization"
+    },
+    "projections/stability.jsonl": {
+      "records": 164,
+      "purpose": "base-correct stability anchors"
+    },
+    "projections/role_coverage.jsonl": {
+      "records": 809,
+      "purpose": "low-rate role coverage"
+    }
+  },
+  "image_reference": "image_id joins each record to the separately obtained official M2SaG images",
+  "inference_privacy_boundary": "candidate cards, targets, projections, scorer, and teacher are never read by aimed.infer"
+}
